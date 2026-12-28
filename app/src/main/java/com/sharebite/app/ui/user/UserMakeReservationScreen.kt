@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.user
 
+import com.sharebite.app.util.openExternalDemoAware
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -337,7 +339,7 @@ fun UserMakeReservationScreen(
                                         modifier = Modifier.clickable {
                                             val uri = Uri.parse("geo:0,0?q=${Uri.encode(item.address)}")
                                             val intent = Intent(Intent.ACTION_VIEW, uri)
-                                            context.startActivity(intent)
+                                            openExternalDemoAware(context, intent)
                                         }
                                     )
                                 }
@@ -915,22 +917,7 @@ private fun parseReservationDate(date: String): Date? {
 
 private fun parseReservationDateTime(date: String?, time: String?): Date? {
     if (date.isNullOrBlank() || time.isNullOrBlank()) return null
-
-    val normalizedTime = time.trim().substringBefore('+').removeSuffix("Z")
-    val formats = listOf(
-        SimpleDateFormat("yyyy-MM-dd HH:mm:ss", Locale.US),
-        SimpleDateFormat("yyyy-MM-dd HH:mm", Locale.US),
-        SimpleDateFormat("yyyy-MM-dd hh:mm a", Locale.US)
-    )
-
-    formats.forEach { format ->
-        try {
-            format.isLenient = false
-            return format.parse("$date $normalizedTime")
-        } catch (_: Exception) {
-        }
-    }
-    return null
+    return com.sharebite.app.util.parsePickupDateTime(date, time)
 }
 
 private fun buildMerchantPickupSlots(pickupTime: String?): List<String> {

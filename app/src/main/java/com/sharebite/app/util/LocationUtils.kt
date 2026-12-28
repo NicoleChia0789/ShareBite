@@ -1,5 +1,6 @@
 package com.sharebite.app.util
 
+import com.sharebite.app.BuildConfig
 import android.Manifest
 import android.app.Activity
 import android.content.Context
@@ -43,6 +44,7 @@ class LocationUtils(private val activity: Activity) {
      * @return true 表示 GPS 已开启或用户同意开启，false 表示用户拒绝
      */
     suspend fun checkLocationSettings(): Boolean {
+        if (BuildConfig.OFFLINE_DEMO) return false
         return suspendCancellableCoroutine { continuation ->
             // ✅ 使用 LocationRequest.Builder（API 31+）或兼容旧版本
             val locationRequest = if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
@@ -96,12 +98,14 @@ class LocationUtils(private val activity: Activity) {
     }
 
     suspend fun getLastKnownLocation(): Location? {
+        if (BuildConfig.OFFLINE_DEMO) return null
         return suspendCancellableCoroutine { continuation ->
             if (!hasLocationPermission()) {
                 continuation.resume(null)
                 return@suspendCancellableCoroutine
             }
-            fusedLocationClient.lastLocation
+            try {
+                fusedLocationClient.lastLocation
                 .addOnSuccessListener { location ->
                     location?.let {
                         _currentLocation.value = it
@@ -109,13 +113,17 @@ class LocationUtils(private val activity: Activity) {
                     } ?: continuation.resume(null)
                 }
                 .addOnFailureListener { exception ->
-                    continuation.resumeWithException(exception)
+                    if (continuation.isActive) continuation.resumeWithException(exception)
                 }
+            } catch (_: SecurityException) {
+                if (continuation.isActive) continuation.resume(null)
+            }
         }
     }
 
     @Suppress("DEPRECATION")
     suspend fun getCurrentLocation(): Location? {
+        if (BuildConfig.OFFLINE_DEMO) return null
         return withTimeoutOrNull(15000L) {
             suspendCancellableCoroutine { continuation ->
                 if (!hasLocationPermission()) {

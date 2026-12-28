@@ -76,11 +76,13 @@ class FoodListingRepository {
         description: String? = null
     ) {
         val merchantId = CurrentUser.getUserId()
+        require(merchantId.isNotBlank() && totalQuantity > 0) { "Sign in and enter a positive quantity" }
         val newListing = FoodListing(
             merchantId = merchantId,
             foodName = foodName,
             category = category,
             totalQuantity = totalQuantity,   // ✅ 改为 totalQuantity
+            remainingQuantity = totalQuantity,
             unit = unit,                     // ✅ 传入 unit
             pickupDate = pickupDate ?: "",   // 如有默认值可处理
             pickupTime = pickupTime,         // ✅ 传入 pickupTime

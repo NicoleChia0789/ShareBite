@@ -1,5 +1,10 @@
 package com.sharebite.app.ui.user
 
+import com.sharebite.app.util.openExternalDemoAware
+
+import com.sharebite.app.BuildConfig
+import com.sharebite.app.ui.components.OfflineAwareMap
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -366,7 +371,7 @@ fun UserFoodDetailScreen(
                                     .height(240.dp)
                                     .clip(RoundedCornerShape(16.dp))
                             ) {
-                                GoogleMap(
+                                OfflineAwareMap(
                                     modifier = Modifier.fillMaxSize(),
                                     cameraPositionState = cameraPositionState,
                                     uiSettings = MapUiSettings(
@@ -529,5 +534,5 @@ private fun openFoodDetailNavigation(
     val latitude = lat ?: 3.1390
     val longitude = lng ?: 101.6869
     val uri = Uri.parse("geo:$latitude,$longitude?q=$latitude,$longitude(${Uri.encode(merchantName)})")
-    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+    openExternalDemoAware(context, Intent(Intent.ACTION_VIEW, uri))
 }

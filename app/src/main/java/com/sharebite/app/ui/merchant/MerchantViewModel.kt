@@ -1,5 +1,8 @@
 package com.sharebite.app.ui.merchant
 
+import com.sharebite.app.BuildConfig
+import com.sharebite.app.util.LocalDemoMedia
+
 import android.app.Application
 import android.net.Uri
 import androidx.lifecycle.AndroidViewModel
@@ -282,6 +285,10 @@ class MerchantViewModel(application: Application) : AndroidViewModel(application
                 // Upload photo
                 // ------------------------------------------------
                 if (photoUri != null) {
+                    if (BuildConfig.OFFLINE_DEMO) {
+                        photoUrl = LocalDemoMedia.save(getApplication<Application>(), photoUri)
+                    } else {
+
                     val context = getApplication<Application>()
                     val bytes = withContext(Dispatchers.IO) {
                         context.contentResolver
@@ -302,6 +309,8 @@ class MerchantViewModel(application: Application) : AndroidViewModel(application
                     }
 
                     println("✅ [ViewModel] Photo uploaded: '$photoUrl'")
+
+                    }
                 } else {
                     println("⚠️ [ViewModel] photoUri is null, skipping upload")
                 }
@@ -428,6 +437,10 @@ class MerchantViewModel(application: Application) : AndroidViewModel(application
                 // ------------------------------------------------
 
                 if (photoUri != null) {
+                    if (BuildConfig.OFFLINE_DEMO) {
+                        photoUrl = LocalDemoMedia.save(getApplication<Application>(), photoUri)
+                    } else {
+
                     val bytes = withContext(Dispatchers.IO) {
                         getApplication<Application>()
                             .contentResolver
@@ -448,6 +461,8 @@ class MerchantViewModel(application: Application) : AndroidViewModel(application
                     }
 
                     println("✅ [ViewModel] Replacement photo uploaded: $photoUrl")
+
+                    }
                 }
 
 
@@ -734,19 +749,5 @@ class MerchantViewModel(application: Application) : AndroidViewModel(application
 }
 
 private fun requireValidPickupSchedule(date: String, time: String) {
-    val normalizedTime = time.trim().substringBefore('+').removeSuffix("Z")
-    val value = "${date.trim()} $normalizedTime"
-    val acceptedPatterns = listOf(
-        "yyyy-MM-dd HH:mm:ss",
-        "yyyy-MM-dd HH:mm",
-        "yyyy-MM-dd h:mm a"
-    )
-    val valid = acceptedPatterns.any { pattern ->
-        try {
-            SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(value) != null
-        } catch (_: Exception) {
-            false
-        }
-    }
-    require(valid) { "Pickup date or time is missing or invalid" }
+    require(com.sharebite.app.util.parsePickupDateTime(date, time) != null) { "Pickup date or time is missing or invalid" }
 }

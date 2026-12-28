@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.merchant
 
+import com.sharebite.app.BuildConfig
+
 import android.Manifest
 import android.app.Activity
 import android.content.pm.PackageManager
@@ -84,6 +86,7 @@ fun MerchantEditProfileScreen(
     }
 
     fun detectBusinessAddress() {
+        if (BuildConfig.OFFLINE_DEMO) { addressLocationMessage = "Offline demo: enter an address manually."; return }
         scope.launch {
             addressLocationMessage = "Detecting your address..."
             if (!locationUtils.checkLocationSettings()) {
@@ -192,7 +195,7 @@ fun MerchantEditProfileScreen(
         addressError = when {
             businessAddress.isBlank() -> null
             businessAddress.length < 5 -> "Please enter a more complete address"
-            !addressVerified -> "Select a real address from the search results"
+            !addressVerified && !BuildConfig.OFFLINE_DEMO -> "Select a real address from the search results"
             else -> null
         }
         return addressError == null

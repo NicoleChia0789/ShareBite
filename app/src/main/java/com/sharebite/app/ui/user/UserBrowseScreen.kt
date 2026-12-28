@@ -1,5 +1,8 @@
 package com.sharebite.app.ui.user
 
+import com.sharebite.app.BuildConfig
+import com.sharebite.app.ui.components.OfflineAwareMap
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -412,6 +415,7 @@ fun UserBrowseScreen(
                     }
 
                         LaunchedEffect(filteredListings) {
+                            if (BuildConfig.OFFLINE_DEMO) return@LaunchedEffect
                             try {
                             val mapPoints = buildList {
                                 locations.forEach { add(LatLng(it.latitude!!, it.longitude!!)) }
@@ -445,7 +449,7 @@ fun UserBrowseScreen(
                         }
                     }
 
-                    GoogleMap(
+                    OfflineAwareMap(
                         modifier = Modifier.fillMaxSize(),
                         cameraPositionState = cameraPositionState,
                         uiSettings = MapUiSettings(

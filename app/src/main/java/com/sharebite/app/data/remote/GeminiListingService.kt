@@ -1,5 +1,7 @@
 package com.sharebite.app.data.remote
 
+import com.sharebite.app.BuildConfig
+
 import android.util.Base64
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.android.Android
@@ -41,6 +43,7 @@ class GeminiListingService {
     }
 
     suspend fun generate(imageBytes: ByteArray, mimeType: String = "image/jpeg"): ListingSuggestion {
+        check(!BuildConfig.OFFLINE_DEMO) { "AI photo suggestions are unavailable offline. Enter the food details manually." }
         val response = client.post("${SupabaseClient.url}/functions/v1/generate-listing") {
             headers {
                 append("apikey", SupabaseClient.publishableKey)

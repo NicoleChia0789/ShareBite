@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.components
 
+import com.sharebite.app.BuildConfig
+
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.material.icons.Icons
@@ -34,7 +36,7 @@ fun AppScaffold(
 ) {
     val topBar: @Composable () -> Unit = {
         TopAppBar(
-            title = { Text(topBarTitle, color = OrangeAccent, fontWeight = FontWeight.Bold) },
+            title = { Text(if (BuildConfig.OFFLINE_DEMO) "$topBarTitle · Demo" else topBarTitle, color = OrangeAccent, fontWeight = FontWeight.Bold) },
             navigationIcon = {
                 if (showBackButton) {
                     IconButton(onClick = onBackClick) {

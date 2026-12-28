@@ -356,6 +356,7 @@ fun MerchantReservationDetailScreen(
             .fillMaxSize()
             .padding(paddingValues)
             .background(BgCream)
+            .verticalScroll(rememberScrollState())
             .padding(16.dp)
     ) {
         Text("Reservation Details", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
@@ -552,19 +553,8 @@ private fun DetailValueRow(label: String, value: String) {
 }
 
 private fun formatPickupDateTime(date: String, time: String): String {
-    val raw = "${date.trim()} ${time.trim().substringBefore('+').removeSuffix("Z")}".trim()
-    val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd h:mm a")
-    for (pattern in patterns) {
-        try {
-            val parsed = SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }.parse(raw)
-            if (parsed != null) {
-                return SimpleDateFormat("d MMM yyyy · h:mm a", Locale.US).format(parsed)
-            }
-        } catch (_: Exception) {
-            // Try the next supported database format.
-        }
-    }
-    return "Pickup time unavailable"
+    val parsed = com.sharebite.app.util.parsePickupDateTime(date, time) ?: return "Pickup time unavailable"
+    return SimpleDateFormat("d MMM yyyy · h:mm a", Locale.US).format(parsed)
 }
 
 private fun formatSubmittedAt(value: String?): String {
@@ -589,10 +579,7 @@ private fun formatSubmittedAt(value: String?): String {
 }
 
 private fun isPickupOverdue(date: String, time: String): Boolean {
-    val formats = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd h:mm a")
-    val pickup = formats.firstNotNullOfOrNull { format ->
-        runCatching { SimpleDateFormat(format, Locale.ENGLISH).apply { isLenient = false }.parse("$date $time") }.getOrNull()
-    } ?: return false
+    val pickup = com.sharebite.app.util.parsePickupDateTime(date, time) ?: return false
     return pickup.before(Date())
 }
 

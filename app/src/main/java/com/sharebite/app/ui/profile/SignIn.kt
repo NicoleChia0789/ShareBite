@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.profile
 
+import com.sharebite.app.BuildConfig
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -83,6 +85,9 @@ fun SignIn(
                 subtitle = "Sign in to continue sharing good food."
             )
             Spacer(modifier = Modifier.height(16.dp))
+            if (BuildConfig.OFFLINE_DEMO) DemoAccessPanel { demoEmail, demoPassword ->
+                email = demoEmail; password = demoPassword; errorMessage = null
+            }
 
             Card(
                 modifier = Modifier.fillMaxWidth(),

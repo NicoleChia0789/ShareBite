@@ -1,0 +1,36 @@
+{
+  "suite_passed": true,
+  "tests": 24,
+  "failures": 0,
+  "repository_workflows": 20,
+  "ui_workflows": 4,
+  "additional_restart_fixture_test_passed": true,
+  "process_restart_preserved_records": true,
+  "installed_apk_matches_delivery": true,
+  "lint": {
+    "Error": 0,
+    "Fatal": 0,
+    "Warning": 71,
+    "Hint": 2
+  },
+  "apk": {
+    "filename": "ShareBite-Offline-Demo-v1.0.0.apk",
+    "sha256": "33e91a7aaa1ff6bdb5619a5e7d221e8b03bc490181296b3e5758c50948b84726",
+    "size_bytes": 28053053,
+    "package": "com.sharebite.app.demo",
+    "version_name": "1.0.0-demo",
+    "version_code": 1,
+    "abis": [
+      "arm64-v8a",
+      "armeabi-v7a",
+      "x86",
+      "x86_64"
+    ],
+    "signature_v2_verified": true
+  },
+  "limits": [
+    "Emulator validation; no physical phone certification",
+    "Single-device offline data",
+    "Stopped live backend not restored"
+  ]
+}

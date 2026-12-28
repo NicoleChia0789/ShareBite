@@ -33,16 +33,7 @@ fun MerchantPickupDetailsScreen(
     val itemId = idParts.getOrNull(1)?.toLongOrNull()
 
     fun isOverdue(date: String, time: String): Boolean {
-        val patterns = listOf("yyyy-MM-dd HH:mm:ss", "yyyy-MM-dd HH:mm", "yyyy-MM-dd h:mm a")
-        return patterns.any { pattern ->
-            try {
-                val scheduled = SimpleDateFormat(pattern, Locale.US).apply { isLenient = false }
-                    .parse("${date.trim()} ${time.trim()}")
-                scheduled != null && scheduled.before(Date())
-            } catch (_: Exception) {
-                false
-            }
-        }
+        return com.sharebite.app.util.parsePickupDateTime(date, time)?.before(Date()) ?: false
     }
 
     LaunchedEffect(Unit) { viewModel.loadMerchantData() }

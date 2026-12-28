@@ -2,6 +2,7 @@ package com.sharebite.app.data.repository
 
 import com.sharebite.app.data.model.CharityRequest
 import com.sharebite.app.data.model.FoodListing
+import com.sharebite.app.data.model.isExpired
 import com.sharebite.app.data.remote.SupabaseClient
 import com.sharebite.app.data.session.CurrentUser
 import com.sharebite.app.ui.charity.MAX_QUANTITY
@@ -113,7 +114,9 @@ class CharityRepository {
         note: String?
     ) {
         val userId = CurrentUser.getUserId()
+        require(userId.isNotBlank() && quantity in 1..MAX_QUANTITY && peopleServed > 0) { "Enter a positive quantity and people served" }
         val newRequest = CharityRequest(
+            // Inputs are also validated before any offline record is written.
             charityId = userId,
             foodName = foodName,
             category = category,
@@ -148,6 +151,8 @@ class CharityRepository {
             "Request quantity must be between 1 and ${formatWithThousandSeparator(MAX_QUANTITY)}"
         }
         val listing = getListing(listingId.toLongOrNull() ?: error("Invalid food listing"))
+        require(!listing.isExpired()) { "This food listing has passed its deadline" }
+        require(listing.merchantId == merchantId) { "Donation merchant does not match" }
         require(listing.status == "available") { "This food listing is no longer available" }
         require(listing.remainingQuantity >= quantity) {
             "Only ${listing.remainingQuantity} ${listing.unit ?: "units"} remaining"
@@ -237,7 +242,9 @@ class CharityRepository {
     // ✅ Withdraw my request
     suspend fun withdrawMyRequest(requestId: Long, reason: String) {
         val userId = CurrentUser.getUserId()
-        val existing = getMyRequestById(requestId)
+        val existing = getMyRequestById(requestId) ?: error("Request not found")
+        if (existing.status == "Cancelled") return
+        require(existing.status == "Pending" || existing.status == "Confirmed") { "Completed requests cannot be withdrawn" }
         SupabaseClient.client.postgrest["charity_requests"].update(
             {
                 set("status", "Cancelled")

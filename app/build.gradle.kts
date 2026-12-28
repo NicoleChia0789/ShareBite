@@ -15,9 +15,27 @@ android {
         minSdk = 24
         targetSdk = 37
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    flavorDimensions += "mode"
+    productFlavors {
+        create("demo") {
+            dimension = "mode"
+            applicationIdSuffix = ".demo"
+            versionNameSuffix = "-demo"
+            buildConfigField("boolean", "OFFLINE_DEMO", "true")
+            manifestPlaceholders["appLabel"] = "ShareBite Demo"
+            manifestPlaceholders["mapsApiKey"] = ""
+        }
+        create("connected") {
+            dimension = "mode"
+            buildConfigField("boolean", "OFFLINE_DEMO", "false")
+            manifestPlaceholders["appLabel"] = "ShareBite"
+            manifestPlaceholders["mapsApiKey"] = providers.gradleProperty("MAPS_API_KEY").orElse("").get()
+        }
     }
 
     buildTypes {
@@ -28,15 +46,19 @@ android {
         }
     }
     compileOptions {
+        isCoreLibraryDesugaringEnabled = true
         sourceCompatibility = JavaVersion.VERSION_11
         targetCompatibility = JavaVersion.VERSION_11
     }
     buildFeatures {
         compose = true
+        buildConfig = true
     }
 }
 
 dependencies {
+    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.5")
+    add("demoImplementation", "io.ktor:ktor-client-mock:3.1.2")
     implementation(platform(libs.androidx.compose.bom))
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.compose.foundation.layout)

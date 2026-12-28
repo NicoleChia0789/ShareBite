@@ -1,0 +1,34 @@
+ShareBite final offline validation
+
+PASS a_threeRoleLoginAndInvalidPassword
+PASS b_registerAllRolesAndRejectDuplicate
+PASS c_authenticatedPasswordChangeAndRecoveryBlocked
+PASS d_merchantCreatesEditsAndDeletesUnreferencedDonation
+PASS e_userReservationToPickupAndHistory
+PASS f_userCancellationRestoresInventoryOnce
+PASS g_merchantCancellationRestoresInventoryOnce
+PASS h_stockLimitsAndInvalidQuantities
+PASS i_editDoesNotRecreateAlreadyReservedStock
+PASS j_charityLinkedRequestToPickup
+PASS k_charityWithdrawalRestoresInventoryOnce
+PASS l_standaloneCharityRequestOfferEditAndPickup
+PASS m_charityCancellationAndQuantityValidation
+PASS n_addressAndProfilePersistence
+PASS o_localPhotoAndAiFallback
+PASS p_notificationsAndRoleOwnership
+PASS q_expiryRespectsTimezoneAndInvalidValues
+PASS r_passwordLengthAndWeakInput
+PASS s_apkHasNoNetworkPermission
+PASS zz_savedStateFixtureSurvivesReload
+PASS merchantPublishesThroughThreeStepForm
+PASS loginRecoveryAndResetAreExplicitlyOffline
+PASS charityAppliesThenMerchantCompletesPickup
+PASS userReservesThenMerchantCompletesAndUserViewsHistory
+
+OK (24 tests)
+Suite time: 178.452 seconds
+Additional restart fixture: PASS
+Process restart preserves saved JSON: PASS
+Installed APK equals delivered APK: PASS
+Lint: 0 errors, 71 warnings, 2 hints
+APK SHA-256: 33e91a7aaa1ff6bdb5619a5e7d221e8b03bc490181296b3e5758c50948b84726

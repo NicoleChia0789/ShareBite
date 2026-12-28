@@ -8,6 +8,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import com.sharebite.app.BuildConfig
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -22,6 +23,10 @@ fun MerchantImpactReportScreen(
     paddingValues: PaddingValues,
     onBack: () -> Unit
 ) {
+    if (BuildConfig.OFFLINE_DEMO) {
+        OfflineImpactReport(paddingValues, onBack)
+        return
+    }
     // State to control the Review Dialog
     var showReviewDialog by remember { mutableStateOf(false) }
 

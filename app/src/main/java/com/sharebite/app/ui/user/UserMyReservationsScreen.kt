@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.user
 
+import com.sharebite.app.util.openExternalDemoAware
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -132,7 +134,7 @@ fun UserMyReservationsScreen(
                                     } else {
                                         android.net.Uri.parse("geo:0,0?q=${android.net.Uri.encode(listing.address)}")
                                     }
-                                    context.startActivity(android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
+                                    openExternalDemoAware(context, android.content.Intent(android.content.Intent.ACTION_VIEW, uri))
                                 } catch (_: Exception) {
                                 }
                             }

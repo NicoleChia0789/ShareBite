@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.user
 
+import com.sharebite.app.util.openExternalDemoAware
+
 import android.content.Intent
 import android.net.Uri
 import androidx.compose.foundation.background
@@ -372,7 +374,7 @@ fun UserReservationDetailScreen(
                                             fontWeight = FontWeight.Medium,
                                             modifier = Modifier.clickable {
                                                 val uri = Uri.parse("geo:0,0?q=${Uri.encode(foodListing?.address.orEmpty())}")
-                                                context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+                                                openExternalDemoAware(context, Intent(Intent.ACTION_VIEW, uri))
                                             }
                                         )
                                     }
@@ -715,5 +717,5 @@ private fun openReservationDirections(context: android.content.Context, listing:
     } else {
         Uri.parse("geo:0,0?q=${Uri.encode(listing?.address.orEmpty())}")
     }
-    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+    openExternalDemoAware(context, Intent(Intent.ACTION_VIEW, uri))
 }

@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.merchant
 
+import com.sharebite.app.BuildConfig
+
 import android.net.Uri
 import android.Manifest
 import android.app.Activity
@@ -195,6 +197,13 @@ fun MerchantAddDonationScreen(
             StepIndicator(currentStep = currentStep, steps = STEP_LABELS)
             Spacer(modifier = Modifier.height(24.dp))
 
+            if (BuildConfig.OFFLINE_DEMO && currentStep == 1) {
+                TextButton(onClick = {
+                    pickupDate = java.time.LocalDate.now().plusDays(1).toString()
+                    pickupTime = "18:00:00"
+                    if (address.isBlank()) address = "Demo Pickup Point, Kuala Lumpur"
+                }) { Text("Use demo pickup details") }
+            }
             when (currentStep) {
                 0 -> StepDetails(
                     foodName = foodName,
@@ -275,7 +284,7 @@ fun MerchantAddDonationScreen(
                     address = address,
                     onAddressChange = { address = it },
                     onUseCurrentLocation = {
-                        if (hasLocationPermission) useCurrentLocation() else permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
+                        if (BuildConfig.OFFLINE_DEMO) locationMessage = "Offline demo: enter a pickup address manually." else if (hasLocationPermission) useCurrentLocation() else permissionLauncher.launch(Manifest.permission.ACCESS_FINE_LOCATION)
                     },
                     locationMessage = locationMessage,
                     notes = notes,
@@ -557,7 +566,7 @@ private fun StepDetails(
                 Spacer(Modifier.width(8.dp))
                 Text("Generating...")
             } else {
-                Text("Generate details with AI")
+                Text(if (BuildConfig.OFFLINE_DEMO) "AI unavailable offline — enter details manually" else "Generate details with AI")
             }
         }
         if (aiError != null) {

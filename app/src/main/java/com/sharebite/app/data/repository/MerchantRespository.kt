@@ -153,7 +153,10 @@ class MerchantRepository {
 
     suspend fun updateRequestStatus(requestId: Long, status: String, cancellationReason: String? = null) {
         val merchantId = CurrentUser.getUserId()
-        val existing = getMyAllRequests().firstOrNull { it.id == requestId }
+        val existing = getMyAllRequests().firstOrNull { it.id == requestId } ?: error("Request not found")
+        require(status in setOf("Confirmed", "Completed", "Cancelled")) { "Invalid request status" }
+        if (existing.status == status) return
+        require(existing.status !in setOf("Completed", "Cancelled")) { "This request is already closed" }
         SupabaseClient.client.postgrest["charity_requests"]
             .update({
                 set("status", status)
@@ -181,7 +184,10 @@ class MerchantRepository {
 
     suspend fun updateReservationStatus(reservationId: Long, status: String, cancellationReason: String? = null) {
         val merchantId = CurrentUser.getUserId()
-        val existing = getMyReservations().firstOrNull { it.id == reservationId }
+        val existing = getMyReservations().firstOrNull { it.id == reservationId } ?: error("Reservation not found")
+        require(status in setOf("Confirmed", "Completed", "Cancelled")) { "Invalid reservation status" }
+        if (existing.status == status) return
+        require(existing.status !in setOf("Completed", "Cancelled")) { "This reservation is already closed" }
         SupabaseClient.client.postgrest["reservations"]
             .update({
                 set("status", status)
@@ -215,6 +221,9 @@ class MerchantRepository {
 
     /** Reserves stock for a charity request that is linked to a merchant listing. */
     suspend fun approveLinkedRequest(request: CharityRequest) {
+        val saved = getMyAllRequests().firstOrNull { it.id == request.id } ?: error("Request not found")
+        if (saved.status == "Confirmed") return
+        require(saved.status == "Pending") { "This request is already closed" }
         val listingId = request.listingId?.toLongOrNull()
             ?: error("This charity request is not linked to a donation")
         require(request.quantity > 0) { "Request quantity must be greater than zero" }
@@ -278,6 +287,7 @@ class MerchantRepository {
     ): Long {
         println("🔍 [Repository] Received photoUrl: '$photoUrl'")
         val merchantId = CurrentUser.getUserId()
+        require(merchantId.isNotBlank() && totalQuantity > 0 && remainingQuantity in 0..totalQuantity) { "Invalid donation quantity" }
         val newListing = NewFoodListing(
             merchantId = merchantId,
             merchantName = CurrentUser.getUserName(),
@@ -337,14 +347,19 @@ class MerchantRepository {
         longitude: Double?
     ) {
         val merchantId = CurrentUser.getUserId()
+        val existing = getOwnedListing(listingId)
+        val newTotal = quantity.replace(",", "").trim().toIntOrNull() ?: error("Invalid quantity")
+        val allocated = existing.totalQuantity - existing.remainingQuantity
+        require(newTotal > 0 && newTotal >= allocated) { "Total quantity cannot be below already reserved portions" }
+        val newRemaining = newTotal - allocated
         SupabaseClient.client.postgrest["food_listings"]
             .update({
                 set("food_name", foodName)
                 set("category", category)
 //                set("quantity", quantity)
-                val quantityValue = quantity.filter { it.isDigit() }.toIntOrNull() ?: 0
-                set("total_quantity", quantityValue)
-                set("remaining_quantity", quantityValue)
+                set("total_quantity", newTotal)
+                set("remaining_quantity", newRemaining)
+                set("status", if (newRemaining == 0) "claimed" else "available")
                 set("photo_url", photoUrl)
                 set("pickup_date", pickupDate)
                 set("pickup_time", pickupTime)
@@ -364,6 +379,9 @@ class MerchantRepository {
     }
 
     suspend fun claimRequest(requestId: Long, merchantId: String) {
+        require(merchantId == CurrentUser.getUserId() && merchantId.isNotBlank()) { "Please sign in as the merchant" }
+        val request = getAllGeneralRequests().firstOrNull { it.id == requestId } ?: error("Request is no longer available")
+        require(request.status == "Pending") { "This request is already closed" }
         SupabaseClient.client.postgrest["charity_requests"]
             .update({
                 set("merchant_id", merchantId)

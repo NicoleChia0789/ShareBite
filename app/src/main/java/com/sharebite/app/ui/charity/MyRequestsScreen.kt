@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.charity
 
+import com.sharebite.app.util.openExternalDemoAware
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -228,7 +230,7 @@ fun MyRequestsScreen(
                                                     Uri.parse("geo:0,0?q=${Uri.encode(listing.address)}")
                                                 }
                                                 val intent = Intent(Intent.ACTION_VIEW, uri)
-                                                context.startActivity(intent)
+                                                openExternalDemoAware(context, intent)
                                             } catch (e: Exception) {
                                                 Toast.makeText(
                                                     context,

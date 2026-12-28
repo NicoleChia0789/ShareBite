@@ -1,5 +1,7 @@
 package com.sharebite.app.ui.charity
 
+import com.sharebite.app.util.openExternalDemoAware
+
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -170,7 +172,7 @@ fun RequestDetailScreen(
                                         } else {
                                             Uri.parse("geo:0,0?q=${Uri.encode(currentListing.address)}")
                                         }
-                                        runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                                        runCatching { openExternalDemoAware(context, Intent(Intent.ACTION_VIEW, uri)) }
                                     }
                                 },
                                 modifier = Modifier.weight(1f),

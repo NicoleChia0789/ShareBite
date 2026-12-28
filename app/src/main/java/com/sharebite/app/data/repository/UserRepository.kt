@@ -1,5 +1,8 @@
 package com.sharebite.app.data.repository
 
+import com.sharebite.app.BuildConfig
+import com.sharebite.app.util.LocalDemoMedia
+
 import android.content.Context
 import android.net.Uri
 import com.sharebite.app.data.model.User
@@ -89,6 +92,7 @@ class UserRepository {
     }
 
     suspend fun uploadProfilePhoto(context: Context, photoUri: Uri, userId: String): String {
+        if (BuildConfig.OFFLINE_DEMO) return LocalDemoMedia.save(context, photoUri)
         val bytes = withContext(Dispatchers.IO) {
             context.contentResolver.openInputStream(photoUri)?.use { it.readBytes() }
         } ?: throw IllegalStateException("Unable to read the selected profile photo")

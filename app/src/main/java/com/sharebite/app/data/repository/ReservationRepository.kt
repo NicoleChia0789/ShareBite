@@ -1,6 +1,7 @@
 package com.sharebite.app.data.repository
 
 import com.sharebite.app.data.model.Reservation
+import com.sharebite.app.data.model.isExpired
 import com.sharebite.app.data.remote.SupabaseClient
 import com.sharebite.app.data.session.CurrentUser
 import io.github.jan.supabase.postgrest.postgrest
@@ -91,6 +92,8 @@ class ReservationRepository {
         note: String? = null
     ): Long {
         val userId = CurrentUser.getUserId()
+        require(userId.isNotBlank()) { "Please sign in first" }
+        require(quantityNum > 0) { "Reservation quantity must be greater than zero" }
         println("📝 Creating reservation with:")
         println("  userId: $userId")
         println("  listingId: $listingId")
@@ -103,10 +106,11 @@ class ReservationRepository {
         println("  note: $note")
 
         val listing = getListing(listingId)
-        if (listing == null || listing.status != "available" || listing.remainingQuantity < quantityNum) {
+        if (listing == null || listing.isExpired() || listing.status != "available" || listing.remainingQuantity < quantityNum) {
             println("❌ Not enough remaining quantity for listing $listingId")
             return 0L
         }
+        require(listing.merchantId == merchantId) { "Donation merchant does not match" }
 
         val newReservation = Reservation(
             userId = userId,
@@ -156,6 +160,8 @@ class ReservationRepository {
         newTime: String
     ) {
         val userId = CurrentUser.getUserId()
+        val existing = getMyReservationById(reservationId) ?: error("Reservation not found")
+        require(existing.status == "Confirmed" || existing.status == "Pending") { "This reservation is no longer editable" }
         SupabaseClient.client.postgrest["reservations"]
             .update(
                 {
@@ -173,7 +179,9 @@ class ReservationRepository {
     // ✅ Cancel my reservation
     suspend fun cancelMyReservation(reservationId: Long, reason: String) {
         val userId = CurrentUser.getUserId()
-        val reservation = getMyReservationById(reservationId)
+        val reservation = getMyReservationById(reservationId) ?: error("Reservation not found")
+        if (reservation.status == "Cancelled") return
+        require(reservation.status == "Pending" || reservation.status == "Confirmed") { "Completed reservations cannot be cancelled" }
         SupabaseClient.client.postgrest["reservations"]
             .update(
                 {

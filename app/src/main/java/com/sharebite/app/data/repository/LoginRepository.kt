@@ -6,6 +6,8 @@ import com.sharebite.app.util.PasswordUtils
 import io.github.jan.supabase.postgrest.postgrest
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 
 class LoginRepository {
 
@@ -33,9 +35,10 @@ class LoginRepository {
             throw Exception(PasswordUtils.STRONG_PASSWORD_REQUIREMENTS)
         }
 
+        val normalizedEmail = email.trim()
         val existing = SupabaseClient.client.postgrest["users"]
             .select {
-                filter { eq("email", email) }
+                filter { eq("email", email.trim()) }
             }
             .decodeList<AppUser>()
 
@@ -43,7 +46,7 @@ class LoginRepository {
             throw Exception("This email is already registered.")
         }
 
-        val hashed = PasswordUtils.hashPassword(password)
+        val hashed = withContext(Dispatchers.Default) { PasswordUtils.hashPassword(password) }
 
         @Serializable
         data class NewUserPayload(
@@ -53,7 +56,7 @@ class LoginRepository {
             val role: String
         )
 
-        val payload = NewUserPayload(email = email, passwordHash = hashed, name = name, role = role)
+        val payload = NewUserPayload(email = normalizedEmail, passwordHash = hashed, name = name, role = role)
         return SupabaseClient.client.postgrest["users"].insert(payload) {
             select()
         }.decodeSingle<AppUser>()
@@ -65,7 +68,7 @@ class LoginRepository {
         try {
             val results = SupabaseClient.client.postgrest["users"]
                 .select {
-                    filter { eq("email", email) }
+                    filter { eq("email", email.trim()) }
                 }
                 .decodeList<AppUser>()
             println("🔍 2. 查询结果: ${results.size} 个用户")
@@ -73,7 +76,7 @@ class LoginRepository {
             val user = results.firstOrNull()
                 ?: throw Exception("No account found with this email.")
 
-            val isCorrect = PasswordUtils.verifyPassword(password, user.passwordHash)
+            val isCorrect = withContext(Dispatchers.Default) { PasswordUtils.verifyPassword(password, user.passwordHash) }
             if (!isCorrect) {
                 throw Exception("Incorrect password.")
             }
@@ -108,13 +111,13 @@ class LoginRepository {
                 return false
             }
 
-            val isCurrentPasswordCorrect = PasswordUtils.verifyPassword(currentPassword, user.passwordHash)
+            val isCurrentPasswordCorrect = withContext(Dispatchers.Default) { PasswordUtils.verifyPassword(currentPassword, user.passwordHash) }
             if (!isCurrentPasswordCorrect) {
                 println("❌ Current password is incorrect")
                 return false
             }
 
-            val newPasswordHash = PasswordUtils.hashPassword(newPassword)
+            val newPasswordHash = withContext(Dispatchers.Default) { PasswordUtils.hashPassword(newPassword) }
 
             // ✅ 更新后验证是否成功
             val updateResult = SupabaseClient.client.postgrest["users"]
@@ -147,57 +150,7 @@ class LoginRepository {
     }
 
     // ---------- 通过邮箱重置密码（忘记密码用） ----------
-    suspend fun updatePasswordByEmail(email: String, newPassword: String): Boolean {
-        return try {
-            val normalizedEmail = email.trim()
-            if (normalizedEmail.isBlank() || !PasswordUtils.isStrongPassword(newPassword)) return false
-
-            // 1️⃣ 先确认用户存在
-            val user = SupabaseClient.client.postgrest["users"]
-                .select {
-                    filter { eq("email", normalizedEmail) }
-                    limit(1)
-                }
-                .decodeList<AppUser>()
-                .firstOrNull()
-
-            if (user == null) {
-                println("❌ updatePasswordByEmail: User not found with email: $normalizedEmail")
-                return false
-            }
-
-            println("🔍 updatePasswordByEmail: 找到用户 ${user.id}")
-
-            // 2️⃣ 加密新密码
-            val hashed = PasswordUtils.hashPassword(newPassword)
-
-            // 3️⃣ 更新密码（使用 id 更可靠）
-            SupabaseClient.client.postgrest["users"]
-                .update(
-                    { set("password_hash", hashed) }
-                ) {
-                    filter { eq("id", user.id) }
-                }
-
-            // 4️⃣ 验证更新是否成功
-            val updatedUser = SupabaseClient.client.postgrest["users"]
-                .select {
-                    filter { eq("id", user.id) }
-                    limit(1)
-                }
-                .decodeList<AppUser>()
-                .firstOrNull()
-
-            if (updatedUser != null && updatedUser.passwordHash == hashed) {
-                println("✅ updatePasswordByEmail: Password updated successfully")
-                true
-            } else {
-                println("❌ updatePasswordByEmail: Password update verification failed")
-                false
-            }
-        } catch (e: Exception) {
-            println("❌ updatePasswordByEmail error: ${e.message}")
-            false
-        }
-    }
+    // The original prototype did not verify mailbox ownership. Fail closed.
+    // Offline users can restore sample accounts with Reset demo data.
+    suspend fun updatePasswordByEmail(email: String, newPassword: String): Boolean = false
 }
